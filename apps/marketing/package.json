@@ -1,0 +1,17 @@
+{
+  "name": "@poseidon/marketing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/stage-personal-assets.mjs && vp dev",
+    "build": "node scripts/stage-personal-assets.mjs && vp build",
+    "preview": "vp preview",
+    "test": "vp test run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@vercel/config": "^0.3.0",
+    "typescript": "~6.0.3"
+  }
+}

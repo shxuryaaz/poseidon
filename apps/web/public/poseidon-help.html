@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Poseidon · Personal edition</title>
+    <style>
+      :root {
+        color-scheme: dark light;
+      }
+      body {
+        margin: 4rem auto;
+        max-width: 35rem;
+        padding: 0 1.25rem;
+        font: 16px/1.6 system-ui;
+        background: light-dark(#f7f6f2, #211f20);
+        color: light-dark(#292628, #ece9e5);
+      }
+      h1 {
+        font-size: 2.2rem;
+        letter-spacing: -0.05em;
+      }
+      h2 {
+        margin: 2rem 0 0.35rem;
+        font-size: 1.2rem;
+      }
+      p {
+        margin: 0.4rem 0 1rem;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.17em;
+      }
+      code {
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Poseidon</h1>
+      <p>Personal edition.</p>
+      <h2 id="desktop">On your computer</h2>
+      <p>
+        Open <strong>Poseidon.app</strong>, choose your coding agent, and add a project folder.
+        Claude sign-in happens in Claude Code.
+      </p>
+      <h2 id="mobile">On your phone</h2>
+      <p>
+        Open the address of your running Poseidon server in a browser and pair the device. The
+        native mobile app can also be built from <code>apps/mobile</code> with your own signing
+        account.
+      </p>
+      <h2 id="accounts">Agent accounts</h2>
+      <p>
+        Sign in with the agent you plan to use. An additional provider instance needs its own
+        credentials and configuration.
+      </p>
+      <h2 id="background-agents">Background agents</h2>
+      <p>
+        In a project chat, open <strong>Agents</strong>, describe the task, and choose
+        <strong>Start agent</strong>. Come back here to read the result or stop the work. Keep the
+        computer running Poseidon awake while agents work.
+      </p>
+      <h2 id="workflows">Workflows</h2>
+      <p>
+        Open Workflows to follow each step and its chat. Open Settings → Scheduled tasks to repeat
+        work until a condition is met.
+      </p>
+      <h2 id="privacy">Your data</h2>
+      <p>
+        The local server stores your workspace under <code>~/.poseidon</code>. Your chosen model
+        provider receives requests when you run its agent. The personal build ships without a hosted
+        relay account or an analytics destination.
+      </p>
+      <details open>
+        <summary>Connection troubleshooting</summary>
+        <h3 id="the-hosts-tunnel-is-offline">The host&#x27;s tunnel is offline</h3>
+        <p>Wake the host, start Poseidon, then run poseidon connect status on the host.</p>
+        <h3 id="port-7844-is-blocked-on-the-host">Port 7844 is blocked on the host</h3>
+        <p>
+          Allow outbound TCP and UDP port 7844 for the tunnel, or use a direct Tailscale connection.
+        </p>
+        <h3 id="the-tunnel-works-but-poseidon-does-not-answer">
+          The tunnel works, but Poseidon does not answer
+        </h3>
+        <p>Restart the host service and check that it accepts local connections.</p>
+        <h3 id="the-poseidon-connect-address-does-not-resolve-or-answer">
+          The Poseidon Connect address does not resolve or answer
+        </h3>
+        <p>Check the host&#x27;s network, DNS and tunnel status before pairing again.</p>
+        <h3 id="this-device-cant-reach-poseidon-connect">
+          This device can&#x27;t reach Poseidon Connect
+        </h3>
+        <p>
+          Check this device&#x27;s internet connection and whether it can reach the configured
+          relay.
+        </p>
+        <h3 id="sign-in-account-or-link-problems">Sign-in, account, or link problems</h3>
+        <p>
+          Sign in to the same relay account on both devices and check whether the new device needs
+          local approval.
+        </p>
+        <h3 id="the-clock-is-off">The clock is off</h3>
+        <p>Set automatic date and time on both devices, then reconnect.</p>
+        <h3 id="the-host-runs-an-older-poseidon">The host runs an older Poseidon</h3>
+        <p>Update the host and connecting device to compatible versions.</p>
+        <h3 id="poseidon-connect-returned-an-error">Poseidon Connect returned an error</h3>
+        <p>Run poseidon connect status on the host for the cause and suggested fix.</p>
+      </details>
+      <p><a href="poseidon-upstream-license.txt">Original software license</a></p>
+    </main>
+  </body>
+</html>

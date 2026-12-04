@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["PoseidonVoiceTranscriptionModule"],
+    "podspecPath": "ios/PoseidonVoiceTranscription.podspec"
+  },
+  "android": {
+    "modules": ["expo.modules.poseidonvoicetranscription.PoseidonVoiceTranscriptionModule"]
+  }
+}

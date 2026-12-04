@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["PoseidonReviewDiffModule"],
+    "podspecPath": "PoseidonReviewDiffNative.podspec"
+  },
+  "android": {
+    "modules": ["expo.modules.poseidonreviewdiff.PoseidonReviewDiffModule"]
+  }
+}

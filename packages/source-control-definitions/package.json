@@ -1,0 +1,25 @@
+{
+  "name": "@poseidon/source-control-definitions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./registry": {
+      "types": "./src/registry.ts",
+      "import": "./src/registry.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs --noEmit"
+  },
+  "dependencies": {
+    "@poseidon/source-control-azure-devops": "workspace:*",
+    "@poseidon/source-control-bitbucket": "workspace:*",
+    "@poseidon/source-control-core": "workspace:*",
+    "@poseidon/source-control-cursor-origin": "workspace:*",
+    "@poseidon/source-control-forgejo": "workspace:*",
+    "@poseidon/source-control-gitcafe": "workspace:*",
+    "@poseidon/source-control-github": "workspace:*",
+    "@poseidon/source-control-gitlab": "workspace:*",
+    "@poseidon/source-control-tanstack-source": "workspace:*"
+  }
+}

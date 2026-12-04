@@ -1,0 +1,20 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["PoseidonNativeControlsModule", "PoseidonKeyboardCommandsModule"],
+    "appDelegateSubscribers": [
+      "PoseidonWorkspaceOrientationSubscriber",
+      "PoseidonMenuDismissTouchGateSubscriber",
+      "PoseidonBackgroundGraceSubscriber"
+    ]
+  },
+  "android": {
+    "modules": [
+      "expo.modules.poseidonnativecontrols.PoseidonNativeControlsModule",
+      "expo.modules.poseidonnativecontrols.PoseidonWorkspaceNavigationModule",
+      "expo.modules.poseidonnativecontrols.PoseidonKeyboardCommandsModule",
+      "expo.modules.poseidonnativecontrols.PoseidonFoldPostureModule",
+      "expo.modules.poseidonnativecontrols.PoseidonSecretInputModule"
+    ]
+  }
+}

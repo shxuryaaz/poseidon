@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["poseidonhighlights"],
+  "ios": {
+    "iosModuleName": "PoseidonHighlightsNative"
+  },
+  "android": {
+    "androidNamespace": ["poseidonhighlights"],
+    "androidCxxLibName": "poseidonhighlights"
+  },
+  "autolinking": {
+    "PoseidonHighlights": {
+      "all": {
+        "language": "c++",
+        "implementationClassName": "HybridPoseidonHighlights"
+      }
+    }
+  },
+  "ignorePaths": ["node_modules", "Vendor"]
+}

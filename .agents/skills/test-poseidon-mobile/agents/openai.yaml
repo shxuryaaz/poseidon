@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test Poseidon Mobile"
+  short_description: "Test iOS and Android in Poseidon's Device panel"
+  default_prompt: "Use $test-poseidon-mobile to verify the affected native mobile flow through Poseidon's Device panel and AgentDevice."

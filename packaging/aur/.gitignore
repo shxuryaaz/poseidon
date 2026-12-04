@@ -1,0 +1,9 @@
+src/
+pkg/
+*.AppImage
+*.pkg.tar.zst
+.SRCINFO
+poseidon-bin-*.png
+poseidon-bin-*-LICENSE
+poseidon-nightly-bin-*.png
+poseidon-nightly-bin-*-LICENSE
