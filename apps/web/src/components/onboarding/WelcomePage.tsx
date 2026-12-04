@@ -334,19 +334,10 @@ export function WelcomePage({
                 </Button>
               </div>
             </div>
-            <ForkNotice />
           </div>
         </div>
       </div>
     </SidebarInset>
-  );
-}
-
-function ForkNotice() {
-  return (
-    <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground">
-      <T>Personal edition. An unofficial fork of Poseidon.</T>
-    </p>
   );
 }
 
