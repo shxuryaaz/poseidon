@@ -1880,6 +1880,7 @@
   "1458a73fb74bd11f": "Open project memory",
   "6050f22f63e2bcb5": "워크플로 열기",
   "a0cc19e60dd99851": "사용량 열기",
+  "65cda37bd7b5f830": "Play your recap",
   "46694969044eee98": "다음 작업 영역으로 포커스 이동",
   "0a1011328ba42eef": "이전 작업 영역으로 포커스 이동",
   "90896a7348c4e7ce": "설정 열기",
@@ -3114,6 +3115,7 @@
   "3b709c96d8b843f5": "Forget note",
   "bc9419dbf504b966": "Sources",
   "1d037045d8b8f4a4": "Connected to",
+  "4842a70a611cde2a": "현재",
   "9c867852bab1ce60": "오류 보고서를 복사하는 중 클립보드 API를 사용할 수 없습니다.",
   "a270f51c3f95de49": "오류 보고서를 클립보드에 복사하지 못했습니다.",
   "09675b4ac9f858dc": "예기치 않은 라우터 오류가 발생했습니다.",
@@ -3295,7 +3297,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "(이 페이지를 연 컴퓨터)"]
+      "c": [
+        " ",
+        "(이 페이지를 연 컴퓨터)"
+      ]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3307,7 +3312,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· 실행하는 사람이 이 액세스 권한을 얻습니다"]
+      "c": [
+        " ",
+        "· 실행하는 사람이 이 액세스 권한을 얻습니다"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "방금 시작한 로그인만 승인하세요.",
@@ -4507,6 +4515,7 @@
   "36e4b8d2db087296": "이 응답에서 포크",
   "9785705ecad0b9c3": "검사 통과",
   "4daae3610838ba4b": "확인하지 못함",
+  "63790659557f315e": "세부 정보 표시",
   "c92a0bab54261695": "이 응답에 답장",
   "f6958f38dc87c712": "이 응답에서 포크",
   "72f8e14b1246d224": "이 응답에 답장",
@@ -6276,6 +6285,7 @@
   "18d144bcd97f0371": "숨기기",
   "54fc1526df1c0cce": "{count, plural, other {{count}개 모두 검토}}",
   "bd2304f25f6f999e": "{selected, plural, other {{total}개 중 {selected}개 선택됨}}",
+  "002988a7e73c2b74": "{count, plural, one {{count} chat that belongs to no project comes along too.} other {{count} chats that belong to no project come along too.}}",
   "228cd9fd55a55070": "프로젝트를 다시 확인할 수 없습니다. {error}",
   "1cc599c5f5874014": "휴대폰",
   "a1b21b601f93e59a": "iPhone 및 Android용 Poseidon 앱",
@@ -7388,6 +7398,27 @@
   "2202c977a2602b94": "풀 리퀘스트 {total}개 중 {closed}개 닫음",
   "14a07a8f2b0df4dc": "{closed, plural, other {풀 리퀘스트 {closed}개 닫음}}",
   "48e3a799c1225e8d": "스레드 풀 리퀘스트를 업데이트할 수 없습니다",
+  "0ccf1eea943a6d1b": "{count, plural, one {{count} chat} other {{count} chats}}",
+  "8d683dad84272c89": "Chats with your coding agents",
+  "7c1ea29cd9a5b5c1": "Chats with your coding agents since {date}",
+  "fa7b5c1f78eb4a89": "Projects they belong to",
+  "369e23612e7a119e": "Your biggest project",
+  "c025bcf48fd3b436": "Your busiest day",
+  "99cd36111ce2adb2": "{count, plural, one {{count} chat belongs to no project} other {{count} chats belong to no project}}",
+  "3ae3139232d34b8e": "They stay with you",
+  "4c7da2cf543f8da1": "At the centre of your map",
+  "ceb059c5063adb87": "Recap",
+  "2099359bc6d4fd3f": "Next",
+  "267d7050559b91e0": "Start a chat that belongs to no project",
+  "592a01c12186a6b1": "{count, plural, one {{count} smaller project is in the sidebar.} other {{count} smaller projects are in the sidebar.}}",
+  "342962cd7a6a41b7": "Click or press Space to go on",
+  "025538a612b475ea": "Skip",
+  "9fef9aa2a537c829": "Your map",
+  "19612aa9a6c368ce": "Projects appear here once they have chats.",
+  "c7518a16c12660b6": "Pick a project to start working in it.",
+  "5858c2bbdcd6ba16": "Play again",
+  "0abeb4fa636ced0a": "Start working",
+  "1abb910816b9c2e7": "You",
   "7e8a1a9a7355ac10": "프로젝트 내용 검색…",
   "acd933aed79835b4": "{project}에서 파일 내용 검색",
   "99ab4b9c352f4896": "대/소문자 구분",
@@ -8511,7 +8542,6 @@
   "a2d779b25fa4a143": "종료",
   "dbe99ef5d6f0cbc0": "프로세스",
   "ae6be3b731a97a6c": "CPU 시간",
-  "4842a70a611cde2a": "현재",
   "7e09fc7d5ec8c2b1": "평균",
   "f43cf926f684788a": "최대",
   "7a0e38a775cd4e6d": "최대 메모리",
@@ -12304,7 +12334,6 @@
   "2a3ca8b87905bb05": "오류 메시지를 복사하는 중 클립보드 API를 사용할 수 없습니다.",
   "a9b66b244a71f217": "오류 메시지를 클립보드에 복사하지 못했습니다.",
   "35062fc45c2b1216": "오류를 복사했습니다",
-  "63790659557f315e": "세부 정보 표시",
   "7423eb22b2f1768f": "알림",
   "dea3a2118378111b": "알림 닫기",
   "c6cf1b06e0433ca3": "설정 진행률",

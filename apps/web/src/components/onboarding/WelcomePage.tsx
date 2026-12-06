@@ -130,7 +130,10 @@ export function WelcomePage({
   onDone,
 }: {
   readonly environmentId: EnvironmentId;
-  readonly onDone: (projectRef?: ScopedProjectRef) => void | Promise<void>;
+  readonly onDone: (
+    projectRef?: ScopedProjectRef,
+    importedThreadCount?: number,
+  ) => void | Promise<void>;
 }) {
   const { environments } = useEnvironments();
   const gt = useGT();
@@ -202,7 +205,7 @@ export function WelcomePage({
         }
         // Release before onDone so its own navigation is not blocked.
         holdPageRef.current = false;
-        await onDone(projectRef);
+        await onDone(projectRef, importedThreadCount);
         if (!keepChoicesRef.current) setImportSelection(null);
         if (importWarning) {
           toastManager.add({
@@ -916,6 +919,14 @@ function ProjectsSection({
           </ScrollArea>
         </fieldset>
       ) : null}
+      {scan.data?.looseThreadCount && candidates.length > 0 ? (
+        <p className="pl-8 text-xs text-muted-foreground">
+          {gt(
+            "{count, plural, one {{count} chat that belongs to no project comes along too.} other {{count} chats that belong to no project come along too.}}",
+            { count: scan.data.looseThreadCount },
+          )}
+        </p>
+      ) : null}
       {scan.data?.truncated ? (
         <p className="pl-8 text-xs text-muted-foreground" role="status">
           {m(SCAN_LIMIT_MESSAGE)}
@@ -1458,6 +1469,8 @@ function useProjectImport({
   const gt = useGT();
   const createProject = useAtomCommand(projectEnvironment.create, { reportFailure: false });
   const importThreads = useAtomCommand(agentSessionImport, { reportFailure: false });
+  const openScratch = useAtomCommand(projectEnvironment.openScratch, { reportFailure: false });
+  const looseThreadsRef = useRef(0);
   const importWarningRef = useRef("");
   // Per project, so a retry that skips finished projects still counts their threads.
   const importedThreadsRef = useRef(new Map<string, number>());
@@ -1519,7 +1532,7 @@ function useProjectImport({
   const importedThreadTotal = () =>
     lastImportSelectionRef.current.reduce(
       (total, key) => total + (importedThreadsRef.current.get(key) ?? 0),
-      0,
+      looseThreadsRef.current,
     );
 
   const finishAfterImport = () => {
@@ -1651,6 +1664,28 @@ function useProjectImport({
         } else if (!isAtomCommandInterrupted(threadImportResult)) {
           projectAttempts.delete(candidate.key);
           refreshEnvironments.add(environmentId);
+        }
+      }
+      // Chats that belong to no project come along; each call takes the next hundred.
+      for (const scan of scans) {
+        const { environmentId } = scan;
+        if (
+          !scan.data?.looseThreadCount ||
+          !selection.some((candidate) => candidate.environmentId === environmentId)
+        ) {
+          continue;
+        }
+        const scratch = await openScratch({ environmentId, input: {} });
+        if (importGeneration !== importGenerationRef.current) return false;
+        if (scratch._tag !== "Success") continue;
+        for (let call = 0; call < 10; call += 1) {
+          const result = await importThreads({
+            environmentId,
+            input: { projectId: scratch.value.id },
+          });
+          if (importGeneration !== importGenerationRef.current) return false;
+          if (result._tag !== "Success" || result.value.importedCount === 0) break;
+          looseThreadsRef.current += result.value.importedCount;
         }
       }
       return true;

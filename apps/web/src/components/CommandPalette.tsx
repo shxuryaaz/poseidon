@@ -1839,6 +1839,17 @@ function OpenCommandPaletteDialog(props: {
     },
   });
 
+  actionItems.push({
+    kind: "action",
+    value: "action:recap",
+    searchTerms: ["recap", "map", "history", "wrapped", "summary", "projects"],
+    title: gt("Play your recap"),
+    icon: <RotateCcwIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/welcome", hash: "recap" });
+    },
+  });
+
   for (const direction of [1, -1] as const) {
     const title =
       direction === 1 ? gt("Focus Next Workspace Area") : gt("Focus Previous Workspace Area");

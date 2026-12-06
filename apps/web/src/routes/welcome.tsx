@@ -1,12 +1,14 @@
 import { createFileRoute, redirect, useLocation, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { EnvironmentId } from "@poseidon/contracts";
+import { EnvironmentId, type ScopedProjectRef } from "@poseidon/contracts";
 import * as Schema from "effect/Schema";
 import * as Option from "effect/Option";
 
 import { NoProjectsHero } from "../components/NoProjectsHero";
 import { WelcomePage } from "../components/onboarding/WelcomePage";
+import { RecapPage } from "../components/recap/RecapPage";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
+import { useScratchProject } from "../hooks/useScratchProject";
 import { useEnvironments, usePrimaryEnvironmentId } from "../state/environments";
 
 const decodeEnvironmentId = Schema.decodeOption(EnvironmentId);
@@ -41,21 +43,50 @@ function WelcomeRouteView() {
   const isWelcomeRoute = useLocation({ select: (location) => location.pathname === "/welcome" });
   const [dismissed, setDismissed] = useState(false);
   const openNewThread = useNewThreadHandler();
+  const { scratchEnvironmentId, startScratchThread } = useScratchProject();
+  // Set once an import finishes: the recap plays before landing in the imported project.
+  const [recap, setRecap] = useState<{ readonly landing: ScopedProjectRef | undefined } | null>(
+    null,
+  );
   if (waitingForCatalog) return null;
   if (environmentId === null || !isWelcomeRoute || dismissed) return <NoProjectsHero />;
+  const land = async (projectRef: ScopedProjectRef | undefined) => {
+    setDismissed(true);
+    if (projectRef !== undefined) {
+      await openNewThread(projectRef, { replace: true }).catch(() =>
+        navigate({ to: "/", replace: true }),
+      );
+      return;
+    }
+    await navigate({ to: "/", replace: true });
+  };
+  if (recap !== null || hash === "recap") {
+    const rootEnvironmentId = scratchEnvironmentId(environmentId);
+    return (
+      <RecapPage
+        onDone={() => void land(recap?.landing)}
+        onOpenProject={(projectRef) => void land(projectRef)}
+        onOpenRoot={
+          rootEnvironmentId === null
+            ? undefined
+            : () => {
+                setDismissed(true);
+                void startScratchThread(rootEnvironmentId);
+              }
+        }
+      />
+    );
+  }
   return (
     <WelcomePage
       key={environmentId}
       environmentId={environmentId}
-      onDone={async (projectRef) => {
-        setDismissed(true);
-        if (projectRef !== undefined) {
-          await openNewThread(projectRef, { replace: true }).catch(() =>
-            navigate({ to: "/", replace: true }),
-          );
+      onDone={async (projectRef, importedThreadCount = 0) => {
+        if (importedThreadCount > 0) {
+          setRecap({ landing: projectRef });
           return;
         }
-        await navigate({ to: "/", replace: true });
+        await land(projectRef);
       }}
     />
   );

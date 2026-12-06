@@ -1881,6 +1881,7 @@
   "1458a73fb74bd11f": "Open project memory",
   "6050f22f63e2bcb5": "Открыть воркфлоу",
   "a0cc19e60dd99851": "Открыть использование",
+  "65cda37bd7b5f830": "Play your recap",
   "46694969044eee98": "Фокус на следующую панель рабочей области",
   "0a1011328ba42eef": "Фокус на предыдущую панель рабочей области",
   "90896a7348c4e7ce": "Открыть настройки",
@@ -3114,6 +3115,7 @@
   "3b709c96d8b843f5": "Forget note",
   "bc9419dbf504b966": "Sources",
   "1d037045d8b8f4a4": "Connected to",
+  "4842a70a611cde2a": "Сейчас",
   "9c867852bab1ce60": "API буфера обмена недоступен при копировании отчёта об ошибке.",
   "a270f51c3f95de49": "Не удалось скопировать отчёт об ошибке в буфер обмена.",
   "09675b4ac9f858dc": "Непредвиденная ошибка маршрутизатора.",
@@ -3295,7 +3297,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "на компьютере, который открыл эту страницу"]
+      "c": [
+        " ",
+        "на компьютере, который открыл эту страницу"
+      ]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3307,7 +3312,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· этот доступ получит любой, кто это запустит"]
+      "c": [
+        " ",
+        "· этот доступ получит любой, кто это запустит"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "Подтверждайте только тот вход, который вы только что начали.",
@@ -4519,6 +4527,7 @@
   "36e4b8d2db087296": "Ответвить от этого ответа",
   "9785705ecad0b9c3": "Проверка пройдена",
   "4daae3610838ba4b": "Не удалось проверить",
+  "63790659557f315e": "Показать подробности",
   "c92a0bab54261695": "Ответить на этот ответ",
   "f6958f38dc87c712": "Ответвить от этого ответа",
   "72f8e14b1246d224": "Ответить на этот ответ",
@@ -6293,6 +6302,7 @@
   "18d144bcd97f0371": "Скрыть",
   "54fc1526df1c0cce": "{count, plural, one {Просмотреть все ({count})} few {Просмотреть все ({count})} many {Просмотреть все ({count})} other {Просмотреть все ({count})}}",
   "bd2304f25f6f999e": "{selected, plural, one {Выбран {selected} из {total}} few {Выбрано {selected} из {total}} many {Выбрано {selected} из {total}} other {Выбрано {selected} из {total}}}",
+  "002988a7e73c2b74": "{count, plural, one {{count} chat that belongs to no project comes along too.} other {{count} chats that belong to no project come along too.}}",
   "228cd9fd55a55070": "Не удалось повторно проверить проекты. {error}",
   "1cc599c5f5874014": "Телефон",
   "a1b21b601f93e59a": "Приложение Poseidon для iPhone и Android",
@@ -7412,6 +7422,27 @@
   "2202c977a2602b94": "Закрыто {closed} из {total} пул-реквестов",
   "14a07a8f2b0df4dc": "{closed, plural, one {Закрыт {closed} пул-реквест} few {Закрыто {closed} пул-реквеста} many {Закрыто {closed} пул-реквестов} other {Закрыто {closed} пул-реквеста}}",
   "48e3a799c1225e8d": "Не удалось обновить пул-реквест треда",
+  "0ccf1eea943a6d1b": "{count, plural, one {{count} chat} other {{count} chats}}",
+  "8d683dad84272c89": "Chats with your coding agents",
+  "7c1ea29cd9a5b5c1": "Chats with your coding agents since {date}",
+  "fa7b5c1f78eb4a89": "Projects they belong to",
+  "369e23612e7a119e": "Your biggest project",
+  "c025bcf48fd3b436": "Your busiest day",
+  "99cd36111ce2adb2": "{count, plural, one {{count} chat belongs to no project} other {{count} chats belong to no project}}",
+  "3ae3139232d34b8e": "They stay with you",
+  "4c7da2cf543f8da1": "At the centre of your map",
+  "ceb059c5063adb87": "Recap",
+  "2099359bc6d4fd3f": "Next",
+  "267d7050559b91e0": "Start a chat that belongs to no project",
+  "592a01c12186a6b1": "{count, plural, one {{count} smaller project is in the sidebar.} other {{count} smaller projects are in the sidebar.}}",
+  "342962cd7a6a41b7": "Click or press Space to go on",
+  "025538a612b475ea": "Skip",
+  "9fef9aa2a537c829": "Your map",
+  "19612aa9a6c368ce": "Projects appear here once they have chats.",
+  "c7518a16c12660b6": "Pick a project to start working in it.",
+  "5858c2bbdcd6ba16": "Play again",
+  "0abeb4fa636ced0a": "Start working",
+  "1abb910816b9c2e7": "You",
   "7e8a1a9a7355ac10": "Поиск по содержимому проекта…",
   "acd933aed79835b4": "Поиск по содержимому файлов в {project}",
   "99ab4b9c352f4896": "Учитывать регистр",
@@ -8544,7 +8575,6 @@
   "a2d779b25fa4a143": "Завершить",
   "dbe99ef5d6f0cbc0": "Процесс",
   "ae6be3b731a97a6c": "Время CPU",
-  "4842a70a611cde2a": "Сейчас",
   "7e09fc7d5ec8c2b1": "Среднее",
   "f43cf926f684788a": "Пик",
   "7a0e38a775cd4e6d": "Макс. память",
@@ -12352,7 +12382,6 @@
   "2a3ca8b87905bb05": "API буфера обмена недоступен при копировании сообщения об ошибке.",
   "a9b66b244a71f217": "Не удалось скопировать сообщение об ошибке в буфер обмена.",
   "35062fc45c2b1216": "Ошибка скопирована",
-  "63790659557f315e": "Показать подробности",
   "7423eb22b2f1768f": "Уведомления",
   "dea3a2118378111b": "Скрыть уведомление",
   "c6cf1b06e0433ca3": "Прогресс настройки",

@@ -37,6 +37,7 @@ import { repositoryPathFromRemoteUrl } from "@poseidon/source-control-core/serve
 
 import * as ServerConfig from "../config.ts";
 import * as ProcessRunner from "../processRunner.ts";
+import { scratchFolderRoot } from "./ManagedProjectFolders.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as ProviderSessionRuntime from "../persistence/ProviderSessionRuntime.ts";
 import { resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
@@ -82,7 +83,12 @@ const MAX_METADATA_BYTES_PER_SOURCE = 64 * 1024 * 1024;
 const MAX_METADATA_OPERATIONS_PER_SOURCE = MAX_TRANSCRIPTS_PER_SOURCE * 4;
 const MAX_METADATA_RECORDS_PER_SOURCE = 100_000;
 const MAX_METADATA_RECORDS_PER_TRANSCRIPT = 1_000;
-const RECENT_THREAD_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+const RECENT_THREAD_WINDOW_MS = 90 * 24 * 60 * 60 * 1000;
+// ponytail: counts raw path mentions in a chat's first 16 MiB; read its tool calls if chats get misfiled.
+const MAX_TOUCHED_SCAN_BYTES = 16 * 1024 * 1024;
+const MAX_TOUCHED_SCAN_BYTES_PER_SOURCE = 2 * 1024 * 1024 * 1024;
+const TOUCHED_READ_BYTES = 1024 * 1024;
+const MIN_TOUCHED_MENTIONS = 3;
 // Screenshot-heavy transcripts can reach GiB; select fields while streaming to avoid allocating payloads.
 const MAX_IMPORTED_TRANSCRIPT_BYTES = 4 * 1024 * 1024 * 1024;
 const MAX_IMPORTED_MESSAGES = 200;
@@ -282,6 +288,7 @@ interface MetadataReadBudget {
   bytesRemaining: number;
   operationsRemaining: number;
   recordsRemaining: number;
+  touchedBytesRemaining: number;
   truncated: boolean;
 }
 
@@ -1702,6 +1709,115 @@ export const make = Effect.gen(function* () {
     return isPoseidonOwnedPath(realCwd, realPoseidonDirs) ? cwd : projectRoots[0]!;
   });
 
+  const looseRoot = scratchFolderRoot(configuredPoseidonDirs.baseDir, path);
+  const checkoutByDirectory = new Map<string, string | null>();
+  const checkoutOf = Effect.fnUntraced(function* (mentioned: string) {
+    const visited: Array<string> = [];
+    let checkout: string | null = null;
+    for (
+      let directory = mentioned;
+      directory.length > homeDir.length && directory.startsWith(homeDir);
+      directory = path.dirname(directory)
+    ) {
+      const known = checkoutByDirectory.get(directory);
+      if (known !== undefined) {
+        checkout = known;
+        break;
+      }
+      visited.push(directory);
+      if (isExcludedProjectPath(directory)) break;
+      if (Option.isSome(yield* statOption(path.join(directory, ".git")))) {
+        checkout = directory;
+        break;
+      }
+    }
+    for (const directory of visited) checkoutByDirectory.set(directory, checkout);
+    return checkout;
+  });
+
+  const touchedRootByTranscript = new Map<
+    string,
+    { readonly size: number; readonly mtimeMs: number; readonly root: string }
+  >();
+  /**
+   * Where a chat started outside any project belongs: the git checkout under the home folder
+   * it mentions most, or the No project folder when it names none.
+   */
+  const touchedProjectRoot = Effect.fn("AgentSessionScanner.touchedProjectRoot")(function* (
+    transcript: TranscriptCandidate,
+    budget: MetadataReadBudget,
+  ) {
+    const cached = touchedRootByTranscript.get(transcript.filePath);
+    if (
+      cached !== undefined &&
+      cached.size === transcript.identity.size &&
+      cached.mtimeMs === transcript.mtimeMs
+    ) {
+      return cached.root;
+    }
+    // JSON doubles Windows separators, so the mentions below would not be real paths.
+    if (isWindows || budget.touchedBytesRemaining <= 0) return looseRoot;
+    // Bytes read as Latin-1 keep one character per byte, so the home folder is matched as bytes.
+    const home = Buffer.from(`${homeDir}/`).toString("latin1");
+    const escapedHome = home.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const mention = new RegExp(`${escapedHome}(?![.]|Library/)[A-Za-z0-9_./-]+`, "g");
+    const mentions = new Map<string, number>();
+    yield* Effect.scoped(
+      fileSystem.open(transcript.filePath, { flag: "r" }).pipe(
+        Effect.flatMap((file) =>
+          Effect.gen(function* () {
+            const readChunk = yield* transcriptChunkReader(file, transcript.filePath);
+            let bytesRead = 0;
+            let carry = "";
+            while (bytesRead < MAX_TOUCHED_SCAN_BYTES && budget.touchedBytesRemaining > 0) {
+              const next = yield* readChunk(TOUCHED_READ_BYTES);
+              if (Option.isNone(next) || next.value.byteLength === 0) break;
+              bytesRead += next.value.byteLength;
+              budget.touchedBytesRemaining -= next.value.byteLength;
+              const text =
+                carry +
+                Buffer.from(
+                  next.value.buffer,
+                  next.value.byteOffset,
+                  next.value.byteLength,
+                ).toString("latin1");
+              // A mention cut by the chunk edge waits for the rest of it.
+              carry = text.slice(-home.length);
+              for (const match of text.matchAll(mention)) {
+                if (match.index + match[0].length === text.length && match[0].length < 4096) {
+                  carry = match[0];
+                  break;
+                }
+                const mentioned = homeDir + match[0].slice(home.length - 1);
+                mentions.set(mentioned, (mentions.get(mentioned) ?? 0) + 1);
+              }
+            }
+          }),
+        ),
+      ),
+    ).pipe(Effect.ignore);
+
+    const byCheckout = new Map<string, number>();
+    for (const [mentioned, count] of mentions) {
+      const checkout = yield* checkoutOf(mentioned);
+      if (checkout !== null) byCheckout.set(checkout, (byCheckout.get(checkout) ?? 0) + count);
+    }
+    let root = looseRoot;
+    let most = MIN_TOUCHED_MENTIONS - 1;
+    for (const [checkout, count] of byCheckout) {
+      if (count > most || (count === most && root !== looseRoot && checkout < root)) {
+        root = checkout;
+        most = count;
+      }
+    }
+    touchedRootByTranscript.set(transcript.filePath, {
+      size: transcript.identity.size,
+      mtimeMs: transcript.mtimeMs,
+      root,
+    });
+    return root;
+  });
+
   const discoverCodexTranscripts = Effect.fn("AgentSessionScanner.discoverCodexTranscripts")(
     function* (homePath: string, providerInstanceId: ProviderInstanceId, operationBudget: number) {
       const sessionsDir = path.join(homePath, "sessions");
@@ -1869,19 +1985,24 @@ export const make = Effect.gen(function* () {
             sameTranscriptIdentity(imported.source, transcript.identity),
         )?.cwd ?? (yield* readCwd(source, transcript, budget));
       if (rolloutCwd === null || rolloutCwd === false) continue;
-      const cwd = yield* projectCwd(rolloutCwd, transcript.projectRoots);
-      const key = `${transcript.providerInstanceId}\0${cwd}`;
+      // A chat started in a scratch folder with no recorded project is filed by what it worked on.
+      const placed =
+        transcript.projectRoots === undefined && (yield* projectCwd(rolloutCwd, [""])) === ""
+          ? { ...transcript, projectRoots: [yield* touchedProjectRoot(transcript, budget)] }
+          : transcript;
+      const cwd = yield* projectCwd(rolloutCwd, placed.projectRoots);
+      const key = `${placed.providerInstanceId}\0${cwd}`;
       const existing = byOwnerAndCwd.get(key);
       if (existing) {
-        existing.lastActiveAtMs = Math.max(existing.lastActiveAtMs, transcript.mtimeMs);
-        existing.transcripts.push(transcript);
+        existing.lastActiveAtMs = Math.max(existing.lastActiveAtMs, placed.mtimeMs);
+        existing.transcripts.push(placed);
       } else {
         byOwnerAndCwd.set(key, {
           cwd,
-          providerInstanceId: transcript.providerInstanceId,
-          homePath: transcript.homePath,
-          lastActiveAtMs: transcript.mtimeMs,
-          transcripts: [transcript],
+          providerInstanceId: placed.providerInstanceId,
+          homePath: placed.homePath,
+          lastActiveAtMs: placed.mtimeMs,
+          transcripts: [placed],
         });
       }
     }
@@ -2056,6 +2177,7 @@ export const make = Effect.gen(function* () {
         bytesRemaining: MAX_METADATA_BYTES_PER_SOURCE,
         operationsRemaining: MAX_METADATA_OPERATIONS_PER_SOURCE,
         recordsRemaining: MAX_METADATA_RECORDS_PER_SOURCE,
+        touchedBytesRemaining: MAX_TOUCHED_SCAN_BYTES_PER_SOURCE,
         truncated: false,
       };
       raw.push(
@@ -2095,9 +2217,11 @@ export const make = Effect.gen(function* () {
       }),
     );
 
+    let looseThreadCount = 0;
     for (const candidate of raw) {
       const expanded = expandHomePath(candidate.cwd.trim(), homeDir);
       if (!path.isAbsolute(expanded)) continue;
+      if (path.resolve(expanded) === looseRoot) looseThreadCount += candidate.threadCount;
       const project = directoryProjects.get(path.resolve(expanded));
       if (project === undefined || project === null) continue;
 
@@ -2168,6 +2292,7 @@ export const make = Effect.gen(function* () {
     return {
       candidates,
       scannedAt: DateTime.formatIso(yield* DateTime.now),
+      ...(looseThreadCount > 0 ? { looseThreadCount } : {}),
       ...(truncated ? { truncated: true } : {}),
     };
   });
@@ -2178,7 +2303,10 @@ export const make = Effect.gen(function* () {
   ) {
     const root = path.resolve(expandHomePath(workspaceRoot, homeDir));
     const realRoot = yield* fileSystem.realPath(root).pipe(Effect.orElseSucceed(() => root));
-    if (isExcludedProjectPath(root) || isExcludedProjectPath(realRoot, realPoseidonDirs)) {
+    if (
+      root !== looseRoot &&
+      (isExcludedProjectPath(root) || isExcludedProjectPath(realRoot, realPoseidonDirs))
+    ) {
       return Stream.empty;
     }
     const rootIdentity = yield* directoryIdentity(root);

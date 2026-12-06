@@ -1693,7 +1693,7 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
         yield* writeTranscript({
           filePath: path.join(claudeHomePath, "projects", "-selected", "claude-old.jsonl"),
           contents: claudeTranscript(workspace, "claude-old"),
-          mtimeMs: nowMs - 31 * 24 * 60 * 60 * 1000,
+          mtimeMs: nowMs - 91 * 24 * 60 * 60 * 1000,
         });
         yield* writeTranscript({
           filePath: path.join(claudeHomePath, "projects", "-other", "claude-other.jsonl"),
@@ -1969,6 +1969,84 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
         });
 
         expect(threads.map((thread) => thread.title)).toEqual(["Renamed chat"]);
+      }),
+    );
+
+    it.effect("files home-folder chats by the checkout they worked on, or under No project", () =>
+      Effect.gen(function* () {
+        const path = yield* Path.Path;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const nowMs = Date.parse("2026-11-10T12:00:00.000Z");
+        yield* TestClock.setTime(nowMs);
+        const claudeHomePath = yield* makeTempDir("poseidon-claude-home-");
+        const codexHomePath = yield* makeTempDir("poseidon-codex-home-");
+        const configBaseDir = yield* makeTempDir("poseidon-scanner-base-");
+        const homeDir = yield* makeTempDir("poseidon-home-");
+        const projectDir = path.join(homeDir, "code", "my-project");
+        yield* fileSystem.makeDirectory(path.join(projectDir, ".git"), { recursive: true });
+
+        const transcript = (sessionId: string, prompt: string, edited: ReadonlyArray<string>) =>
+          [
+            {
+              type: "user",
+              cwd: homeDir,
+              sessionId,
+              timestamp: "2026-11-09T12:00:00.000Z",
+              message: { role: "user", content: prompt },
+            },
+            {
+              type: "assistant",
+              sessionId,
+              timestamp: "2026-11-09T12:01:00.000Z",
+              message: {
+                role: "assistant",
+                content: [
+                  { type: "text", text: "Done" },
+                  ...edited.map((file_path) => ({
+                    type: "tool_use",
+                    id: file_path,
+                    name: "Edit",
+                    input: { file_path },
+                  })),
+                ],
+              },
+            },
+          ]
+            .map((record) => JSON.stringify(record))
+            .join("\n")
+            .concat("\n");
+
+        yield* writeTranscript({
+          filePath: path.join(claudeHomePath, "projects", "-home", "worked.jsonl"),
+          contents: transcript(
+            "worked",
+            "Fix the project",
+            ["a.ts", "b.ts", "c.ts"].map((name) => path.join(projectDir, "src", name)),
+          ),
+          mtimeMs: nowMs - 24 * 60 * 60 * 1000,
+        });
+        yield* writeTranscript({
+          filePath: path.join(claudeHomePath, "projects", "-home", "talked.jsonl"),
+          contents: transcript("talked", "Draft an email", [path.join(homeDir, "notes.md")]),
+          mtimeMs: nowMs - 2 * 24 * 60 * 60 * 1000,
+        });
+
+        const input = { claudeHomePath, codexHomePath, configBaseDir };
+        const result = yield* runScan(input).pipe(
+          Effect.provideService(HostProcess.HomeDirectory, homeDir),
+        );
+        expect(result.candidates.map(({ path, threadCount }) => ({ path, threadCount }))).toEqual([
+          { path: projectDir, threadCount: 1 },
+        ]);
+        expect(result.looseThreadCount).toBe(1);
+
+        const titlesIn = (workspaceRoot: string) =>
+          runRecentThreads({ ...input, workspaceRoot }).pipe(
+            Effect.provideService(HostProcess.HomeDirectory, homeDir),
+            Effect.map((threads) => threads.map((thread) => thread.title)),
+          );
+        expect(yield* titlesIn(projectDir)).toEqual(["Fix the project"]);
+        expect(yield* titlesIn(path.join(configBaseDir, "scratch"))).toEqual(["Draft an email"]);
       }),
     );
 
